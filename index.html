@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rules of the Game: have to &amp; must</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: sports arcade "mission map" — night navy, referee yellow; the grammar mission opens with a three-colour meaning card (necessary / not necessary / prohibited)/cyan/pink accents, chunky Bungee type; one question at a time with XP, streaks and stars */
+:root{
+  --bg:#0f1330; --bg2:#161b44; --panel:#1d2354; --panel2:#262d66; --ink:#f3f4ff; --muted:#aab0e0; --line:#343c7d;
+  --lime:#ffd23f; --pink:#ff4fa3; --cyan:#3be3ff; --sun:#ffcf3a; --violet:#9b7bff;
+  --ok:#4be08a; --no:#ff6b6b;
+  --display:"Bungee", "Arial Black", system-ui, sans-serif; --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2170 0%,transparent 60%),radial-gradient(900px 500px at -10% 20%,#14306a 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.inner{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:var(--body);color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;background:rgba(15,19,48,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hud .inner{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.lvl{font-family:var(--display);font-size:.95rem;color:var(--sun);white-space:nowrap}
+.xp{flex:1 1 160px;min-width:120px;height:14px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .4s}
+.xpn{font-weight:900;font-size:.9rem;color:var(--lime);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:900;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
+.icon-btn{background:var(--panel);border:2px solid var(--line);border-radius:10px;width:38px;height:34px;cursor:pointer;font-size:1rem}
+
+header.hero .inner{padding-block:28px 10px}
+.kick{font:900 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3.6rem);line-height:1;margin:6px 0 8px;text-shadow:0 0 18px rgba(184,243,74,.35)}
+h1 span{color:var(--lime)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.1;margin:2px 0 0}
+h3{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0 0 8px;color:var(--cyan)}
+
+/* MAP */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding-block:18px 50px}
+.mcard{position:relative;text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;cursor:pointer;display:grid;gap:6px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--c,var(--lime));box-shadow:0 10px 30px -12px var(--c,var(--lime))}
+.mcard .ic{font-size:2rem;line-height:1}
+.mcard .n{position:absolute;top:12px;right:14px;font-family:var(--display);color:var(--c,var(--lime));font-size:1.4rem;opacity:.85}
+.mcard b{font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.15}
+.mcard .sub{color:var(--muted);font-weight:700;font-size:.92rem}
+.mcard .ref{font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--lime))}
+.stars{letter-spacing:2px;font-size:1.1rem}
+.stars .off{opacity:.25;filter:grayscale(1)}
+.mcard.done{border-color:var(--c,var(--lime))}
+.mcard.boss{--c:var(--pink);background:linear-gradient(160deg,#3a1d54,#22184a)}
+.mcard.bonus{--c:var(--sun)}
+
+/* MISSION VIEW */
+.mtop{display:flex;gap:14px;align-items:center;padding-top:20px;flex-wrap:wrap}
+.btn{font:900 1rem var(--body);padding:11px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.btn.go{background:var(--lime);border-color:var(--lime);color:#14172f}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.ghost{background:transparent}
+.mbar{height:10px;border-radius:999px;background:var(--bg2);border:2px solid var(--line);margin:14px 0;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .35s}
+.intro{background:var(--bg2);border:2px dashed var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;color:var(--muted);font-weight:700}
+.intro b{color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}
+.rule{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--c,var(--cyan));border-radius:14px;padding:10px 14px;font-weight:700}
+.rule b{color:var(--c,var(--cyan));font-family:var(--display);font-weight:400}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:grid;gap:14px;margin-bottom:30px}
+.qmeta{display:flex;justify-content:space-between;font:900 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-size:1.25rem;font-weight:800;line-height:1.55}
+.prompt small{display:block;font-size:.9rem;color:var(--muted);font-weight:700;margin-top:4px}
+.prompt .h{color:var(--muted);font-style:italic;font-weight:700;font-size:1rem}
+.prompt svg{width:76px;height:76px;float:left;margin:0 12px 4px 0;border-radius:14px}
+.gap{display:inline-block;min-width:4.2em;border-bottom:3px dashed var(--sun);text-align:center;color:var(--sun);padding:0 4px}
+.gap.filled{border-bottom-style:solid;color:var(--lime)}
+.red{color:var(--pink);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{font:800 1.05rem var(--body);text-align:left;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.opt.right{background:rgba(75,224,138,.18);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:rgba(255,107,107,.15);border-color:var(--no);color:var(--no)}
+.fb{border-radius:14px;padding:10px 14px;font-weight:800}
+.fb.good{background:rgba(75,224,138,.14);color:var(--ok)}
+.fb.bad{background:rgba(255,107,107,.13);color:#ffb0b0}
+.fb span{display:block;color:var(--ink);font-weight:700;margin-top:3px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.hearts{letter-spacing:2px;font-size:1rem}
+
+/* chat log */
+.log{display:grid;gap:8px;margin-bottom:14px}
+.bubble{max-width:min(560px,88%);padding:10px 14px;border-radius:18px;font-weight:700;background:var(--panel2);justify-self:start;border-bottom-left-radius:4px}
+.bubble.r{justify-self:end;background:#3a2a6e;border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+.bubble .gap{min-width:0;border:0;padding:0}
+.bubble .h{display:none}
+
+/* never slots */
+.tokens{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tok{padding:2px 2px}
+.slot{min-width:30px;height:34px;border-radius:10px;border:2px dashed var(--line);background:transparent;cursor:pointer;font:900 .95rem var(--body);color:var(--muted);padding:0 6px}
+.slot:hover{border-color:var(--sun);color:var(--sun)}
+.slot.right{border:2px solid var(--ok);background:rgba(75,224,138,.18);color:var(--ok)}
+.slot.wrong{border:2px solid var(--no);background:rgba(255,107,107,.15);color:var(--no);text-decoration:line-through}
+
+/* speed */
+.speed{display:grid;gap:14px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 16px;margin-bottom:30px}
+.timer{width:100%;height:12px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun))}
+.big{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.1;min-height:1.2em}
+.big.flash-ok{color:var(--ok)}.big.flash-no{color:var(--no)}
+.fsbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,480px)}
+.fsbtns .btn{font-family:var(--display);font-weight:400;font-size:1.5rem;padding:18px 10px}
+.fsbtns .f{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.fsbtns .s{background:var(--pink);border-color:var(--pink);color:#fff}
+.scoreline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* talk */
+.me{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.me p{margin:0;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:800 .95rem var(--body);padding:7px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.pill.tf[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+.out{background:var(--panel2);border-radius:16px;padding:12px 16px;font-weight:800;display:grid;gap:6px}
+.out p{margin:0}
+.spin{font-family:var(--display);font-size:clamp(1.1rem,4vw,1.6rem);line-height:1.25;text-align:center;padding:18px 12px;border-radius:18px;background:linear-gradient(135deg,#3a2a6e,#1d2f6e);border:2px solid var(--violet);min-height:3.4em;display:grid;place-items:center}
+.ans{color:var(--muted);font-weight:700;text-align:center}
+
+/* result */
+.result{text-align:center;display:grid;gap:12px;justify-items:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px 16px;margin-bottom:30px}
+.result .stars{font-size:2.6rem}
+.xpfloat{position:fixed;z-index:50;font-family:var(--display);color:var(--lime);pointer-events:none;animation:up 1s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+footer{color:var(--muted);font-size:.85rem;padding-bottom:30px}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.xpfloat{animation:none}.mcard,.opt{transition:none}}
+/* extra: sports */
+.tbl{border-collapse:separate;border-spacing:4px;margin:0 auto 14px;font-weight:900}
+.tbl th,.tbl td{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 14px;text-align:center}
+.tbl th{color:var(--cyan);font-family:var(--display);font-weight:400}
+.tbl td.y{color:var(--ok)}.tbl td.n{color:var(--no)}
+.emo{font-size:3.4rem;line-height:1;display:block;text-align:center;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:16px}
+.sp{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font:800 .95rem var(--body)}
+.sp span{font-size:2.2rem;line-height:1}
+.sp:hover{border-color:var(--lime)}
+.op{display:grid;gap:10px}
+.op select{font:800 1rem var(--body);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);max-width:100%}
+.scenebox{border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#fdf3e1}
+.scene{display:block;width:100%;height:auto}
+.scene .hot{fill:transparent;stroke:transparent;stroke-width:5;cursor:pointer}
+.scene .hot:hover,.scene .hot:focus{stroke:#ffcf3a;stroke-dasharray:8 6;outline:none}
+.scene .hot.found{stroke:#ff4fa3;stroke-dasharray:none;fill:rgba(255,79,163,.15)}
+.scene .hot.safe{stroke:#1e8a4c;stroke-dasharray:none;fill:rgba(75,224,138,.15)}
+.rules .learn{grid-column:1/-1}
+.langbtn{font:900 .85rem var(--body);background:var(--panel);border:2px solid var(--line);border-radius:10px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.langbtn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#14172f}
+.esl{display:block;color:#ffd9a0;font-style:italic;font-weight:700;font-size:.92rem;margin-top:4px}
+[data-es]{display:none}body.es-on [data-es]{display:block}
+.es-card{--c:var(--sun);margin-bottom:14px}
+.es-card p{margin:0}
+.learn{background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--c,var(--cyan));border-radius:18px;padding:14px 18px;display:grid;gap:8px;font-weight:700}
+.learn .lt{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--c,var(--cyan))}
+.learn p{margin:0;line-height:1.6}
+.learn .es{background:var(--bg2);border-radius:12px;padding:8px 12px;color:var(--muted);font-style:italic}
+.tl{width:100%;max-width:520px;height:auto;display:block;font-family:var(--body)}
+.gt{border-collapse:separate;border-spacing:0 6px;width:100%}
+.gt th{width:44px;background:var(--c,var(--cyan));color:#14172f;font-size:1.1rem;border-radius:10px 0 0 10px;padding:6px}
+.gt td{background:var(--bg2);border-radius:0 10px 10px 0;padding:8px 12px}
+.gt b{color:var(--c,var(--cyan))}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.quad div{background:var(--bg2);border:3px solid var(--q);border-radius:16px;padding:12px;display:grid;gap:2px;justify-items:center;text-align:center}
+.quad span{font-size:2rem}.quad b{color:var(--q);font-size:1.15rem}.quad small{color:var(--muted);font-weight:700}
+.tline{margin:0;padding-left:26px;display:grid;gap:8px;font-weight:800}
+.tline li{background:rgba(75,224,138,.12);border-left:4px solid var(--ok);border-radius:10px;padding:8px 12px}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk select{font:800 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);flex:1 1 180px;min-width:0}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="hud"><div class="inner">
+  <span class="lvl" id="lvl">LV 1 · ROOKIE</span>
+  <div class="xp" aria-hidden="true"><i id="xpbar"></i></div>
+  <span class="xpn" id="xpn">0 XP</span>
+  <span class="chip" title="Streak">🔥 <span id="streak">0</span></span>
+  <span class="chip" title="Stars">⭐ <span id="starsTot">0</span></span>
+  <button class="icon-btn" id="snd" type="button" aria-label="Sound on/off">🔊</button>
+  <button class="langbtn" id="lang" type="button" aria-pressed="false" title="Mostrar también en español">🇲🇽 ES</button>
+</div></div>
+
+<header class="hero"><div class="inner">
+  <div class="kick">Unit 3 · Grammar in context 2 · Culture exchange · A1 / A2</div>
+  <h1>Rules of <span>the Game</span> 🏆</h1>
+  <p class="lead">have to · don't have to · must · mustn't. Learn the rules, play the missions and win XP!</p>
+  <p class="lead esl" data-es>🇲🇽 Aprende a hablar de reglas: lo que tienes que hacer, lo que no es necesario y lo que está prohibido.</p>
+</div></header>
+
+<main class="inner">
+  <section id="map" class="map" aria-label="Missions"></section>
+  <section id="view" hidden></section>
+  <footer>Based on Unit 3, Grammar in context 2 (page 47). Progress is saved in this browser. <button class="btn ghost" id="resetAll" type="button" style="padding:4px 10px;font-size:.8rem">Reset progress</button></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;s.speak(u);}catch(e){}}
+const G=" <span class='gap'>___</span> ";
+
+/* ---------- STATE ---------- */
+const KEY="rulesGame.v1";let S={xp:0,stars:{},best:0,mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}hud();}
+let streak=0;
+const LV=["ROOKIE","EXPLORER","CHALLENGER","EXPERT","MASTER","LEGEND"];
+function hud(){const l=Math.floor(S.xp/150);$("lvl").textContent="LV "+(l+1)+" · "+LV[Math.min(l,LV.length-1)];$("xpbar").style.width=((S.xp%150)/150*100)+"%";$("xpn").textContent=S.xp+" XP";$("streak").textContent=streak;$("starsTot").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);$("snd").textContent=S.mute?"🔇":"🔊";}
+function addXP(n,anchor){S.xp+=n;save();if(anchor&&!RM){const r=anchor.getBoundingClientRect();const f=el("div","xpfloat","+"+n+" XP");f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+$("snd").onclick=()=>{S.mute=!S.mute;save();};
+$("resetAll").onclick=()=>{if(confirm("Reset all your XP and stars?")){S={xp:0,stars:{},best:0,mute:S.mute};streak=0;save();showMap();}};
+
+/* ---------- SOUND + CONFETTI ---------- */
+let AC=null;
+function beep(ok){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[220,170];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.18);});}catch(e){}}
+function confetti(){if(RM)return;const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#ffd23f","#ff4fa3","#3be3ff","#ffcf3a","#9b7bff"];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:Math.random()*7+4,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++t<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+const PRAISE=["Awesome!","Great job!","Nailed it!","Boom! 💥","Correct!","You rock!","Perfect!"];
+
+/* ---------- ENGINE ---------- */
+let keyHandler=null;
+document.addEventListener("keydown",e=>{if(keyHandler)keyHandler(e);});
+function fillGaps(card,a){const g=card.querySelectorAll(".prompt .gap");const p=a.split(" … ");g.forEach((x,k)=>{x.textContent=p[k]!==undefined?p[k]:"";x.classList.add("filled");});}
+function openMission(M){keyHandler=null;$("map").hidden=true;const v=$("view");v.hidden=false;
+  CUR=M;const E=S.es&&MES[M.id]||null;
+  v.innerHTML=`<div class="mtop"><button class="btn ghost" id="back" type="button">← Map${S.es?" · Mapa":""}</button><div><div class="kick">${M.boss?"Final battle":M.bonus?"Bonus mission":"Mission "+M.n} · ${M.ref}</div><h2>${M.icon} ${M.title}</h2>${E?`<div class="esl">🇲🇽 ${E.t}</div>`:""}</div></div><div class="mbar"><i id="mprog"></i></div>${M.intro?`<div class="intro">${M.intro}${E&&E.i?`<span class="esl">🇲🇽 ${E.i}</span>`:""}</div>`:""}${M.rules?`<div class="rules">${M.rules}</div>`:""}${E&&E.r?`<div class="learn es-card"><b class="lt">🇲🇽 Explicación en español</b>${E.r}</div>`:""}<div id="log" class="log"></div><div id="stage"></div>`;
+  $("back").onclick=showMap;window.scrollTo({top:0});return $("stage");}
+function runSteps(M,steps,opt){opt=opt||{};const stage=openMission(M);const log=$("log");let i=0,good=0,lives=opt.lives||0;
+  function next(){$("mprog").style.width=(i/steps.length*100)+"%";if(i>=steps.length)return endMission(M,good/steps.length);
+    const s=steps[i];stage.innerHTML="";const card=el("div","qcard pop");stage.appendChild(card);
+    card.innerHTML=`<div class="qmeta"><span>${i+1} / ${steps.length}</span>${opt.lives?`<span class="hearts" aria-label="${lives} lives">${"❤️".repeat(lives)}${"🖤".repeat(opt.lives-lives)}</span>`:`<span>🔥 ${streak}</span>`}</div>`;
+    if(s.custom){s.custom(card,res);return;}
+    card.insertAdjacentHTML("beforeend",`<div class="prompt">${s.q}</div>`);if(S.es)addEs(card,s);
+    const box=el("div","opts");card.appendChild(box);
+    (s.keep?s.o:shuffle(s.o)).forEach(o=>{const b=el("button","opt",o);b.type="button";b.dataset.v=o;b.onclick=()=>{if(card.dataset.done)return;card.dataset.done=1;const ok=s.any||o===s.a;b.classList.add(ok?"right":"wrong");if(!ok){const r=[...box.children].find(x=>x.dataset.v===s.a);if(r)r.classList.add("right");}fillGaps(card,s.a);res(ok,b);};box.appendChild(b);});
+    function res(ok,anchor){if(ok){good++;streak++;addXP(10+(streak>=3?5:0),anchor);beep(true);}else{streak=0;beep(false);card.classList.remove("pop");void card.offsetWidth;card.classList.add("shake");if(opt.lives)lives--;}hud();
+      const meta=card.querySelector(".hearts");if(meta)meta.textContent="❤️".repeat(lives)+"🖤".repeat(opt.lives-lives);
+      card.appendChild(el("div","fb "+(ok?"good":"bad"),(ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(streak>=3?" 🔥 Streak x"+streak+"!":""):"Not quite. "+(s.a&&!s.custom?"Answer: <b>"+s.a+"</b>":""))+(s.why?"<span>"+s.why+"</span>":"")+(S.es&&s.say&&ESW[s.say]?"<span class='esl'>🇲🇽 "+s.say+" = "+ESW[s.say]+"</span>":"")+(S.es&&!ok?"<span class='esl'>🇲🇽 Casi. Revisa la respuesta correcta en verde.</span>":"")));
+      if(opt.log){const p=card.querySelector(".prompt").cloneNode(true);log.appendChild(el("div","bubble "+(s.side||""),p.innerHTML));}
+      if(s.say)speak(s.say);
+      if(opt.lives&&lives<=0){const go=el("button","btn pink","💀 Game over · Try again");go.type="button";go.onclick=()=>runSteps(M,opt.rebuild?opt.rebuild():steps,opt);card.appendChild(go);go.focus({preventScroll:true});return;}
+      const nb=el("button","btn go",i+1<steps.length?"Next →":"Finish 🏁");nb.type="button";nb.onclick=()=>{i++;next();};card.appendChild(nb);nb.focus({preventScroll:true});}}
+  next();}
+function endMission(M,ratio,extra){keyHandler=null;const st=ratio>=.9?3:ratio>=.6?2:1;S.stars[M.id]=Math.max(S.stars[M.id]||0,st);save();if(st>=2)confetti();
+  const p=$("mprog");if(p)p.style.width="100%";const stage=$("stage");const idx=MISSIONS.indexOf(M),nx=MISSIONS[idx+1];
+  stage.innerHTML="";const r=el("div","result pop",`<div class="kick">Mission complete</div><div class="stars">${starHtml(st)}</div><h2>${st===3?"Perfect!":st===2?"Great work!":"Good try!"}</h2>${extra||""}<p style="margin:0;color:var(--muted);font-weight:700">${Math.round(ratio*100)}% · Total: ${S.xp} XP</p>`);
+  const row=el("div","row");row.style.justifyContent="center";const a=el("button","btn","↻ Play again");a.type="button";a.onclick=()=>play(M);const b=el("button","btn ghost","🗺️ Map");b.type="button";b.onclick=showMap;row.append(a,b);
+  if(nx){const c=el("button","btn go","Next: "+nx.title+" →");c.type="button";c.onclick=()=>play(nx);row.append(c);}r.appendChild(row);stage.appendChild(r);}
+const starHtml=n=>[0,1,2].map(k=>k<n?"⭐":"<span class='off'>⭐</span>").join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say);}},true);
+const pick3=(a,pool)=>shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);
+
+
+/* ---------- explanation cards ---------- */
+const learn=(title,svg,body,es,c)=>`<div class="learn" style="--c:${c||"var(--cyan)"}"><b class="lt">${title}</b>${svg}${body}<p class="es">💡 ${es}</p></div>`;
+const tbl=rows=>`<table class="gt">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
+const quad=`<div class="quad"><div style="--q:#4be08a"><span>✅</span><b>have to / must</b><small>It's necessary.</small></div><div style="--q:#3be3ff"><span>🆗</span><b>don't have to</b><small>Not necessary. You can if you want.</small></div><div style="--q:#ff4f6d"><span>⛔</span><b>mustn't</b><small>Not allowed! It's prohibited.</small></div></div>`;
+const RULES1=learn("Rules · have to / must / don't have to / mustn't",quad,tbl([["✅","You <b>have to</b> start young. · You <b>must</b> do well outside the sport."],["🆗","They <b>don't have to</b> win all the time."],["⛔","They <b>mustn't</b> be over 18 years old."]])+`<p>⚠️ <b>mustn't ≠ don't have to</b><br>You <b>mustn't</b> run. = Don't run! ⛔ · You <b>don't have to</b> run. = You can walk if you want. 🆗</p>`,"have to / must = tener que (es necesario). don't have to = no tienes que (no es necesario, es opcional). mustn't = no debes (¡está prohibido!).","var(--lime)")+
+ learn("How do we make it?","",tbl([["have to","I / you / we / they <b>have to</b> go · he / she / it <b>has to</b> go"],["don't","I / you / we / they <b>don't have to</b> · he / she / it <b>doesn't have to</b>"],["？","<b>Do</b> you <b>have to</b> wear a uniform? — Yes, I do. / No, I don't."],["must","<b>must / mustn't</b> are the same for everybody: he <b>must</b> go (not <s>musts</s>)"]])+`<p>✏️ After all of them → verb in base form: have to <b>play</b>, must <b>play</b>, mustn't <b>play</b> (not <s>must to play</s>).</p>`,"Con he / she / it: has to / doesn't have to. Must y mustn't no cambian. Después siempre va el verbo en forma base.","var(--cyan)");
+function r1Steps(){return [
+  {q:"We use <b>have to</b> and <b>must</b> for things that are…",o:["necessary","not necessary","not allowed"],keep:true,a:"necessary"},
+  {q:"We use <b>don't have to</b> for things that are…",o:["necessary","not necessary","not allowed"],keep:true,a:"not necessary",why:"We can do them if we want."},
+  {q:"We use <b>mustn't</b> for things that are…",o:["necessary","not necessary","not allowed"],keep:true,a:"not allowed",why:"We don't have permission."},
+  {q:"“You don't have to win all the time.”<small>What does it mean?</small>",o:["Winning isn't necessary.","Winning is prohibited."],keep:true,a:"Winning isn't necessary."},
+  {q:"“You mustn't be over 18.”<small>What does it mean?</small>",o:["Players over 18 are not allowed.","You can be over 18 if you want."],keep:true,a:"Players over 18 are not allowed."},
+  {q:"She"+G+"to train every day.",o:["has","have","haves"],a:"has"},
+  {q:"He must"+G+"to bed early.",o:["go","to go","goes"],a:"go"},
+  {q:"My brother"+G+"wear a uniform. His school doesn't have one.",o:["doesn't have to","don't have to","mustn't"],a:"doesn't have to"},
+  {q:G+"you have to wear a helmet?",o:["Do","Does","Must"],a:"Do"},
+  {q:"Which sentence is correct?",o:["He must play well.","He musts play well.","He must to play well."],a:"He must play well."}];}
+
+/* ---------- 2 · ULTIMATE FRISBEE ---------- */
+const FR_RULES=`<div class="rule"><b>🥏 Ultimate Frisbee</b> Two teams of seven. Throw the frisbee to your team. Get it to the end of the field to score!</div><div class="rule" style="--c:var(--sun)"><b>📖 Read</b> Read the text in your book (activity 2) and choose. Here are the rules in short sentences.</div>`;
+function frSteps(){return [
+  {q:"It isn't a slow game. You"+G+"be fast.",o:["have to","mustn't"],keep:true,a:"have to"},
+  {q:"Each team"+G+"get the frisbee to the other end of the field to score.",o:["has to","doesn't have to"],keep:true,a:"has to"},
+  {q:"The person with the frisbee stays in one place. They"+G+"move with it.",o:["mustn't","have to"],keep:true,a:"mustn't"},
+  {q:"They"+G+"throw it to another player. Then they can move again.",o:["have to","don't have to"],keep:true,a:"have to"},
+  {q:"There is a time limit. Players"+G+"pass the frisbee in ten seconds.",o:["must","mustn't"],keep:true,a:"must"},
+  {q:"Players"+G+"touch players on the other team. It isn't permitted.",o:["mustn't","have to"],keep:true,a:"mustn't"},
+  {q:"There isn't a referee. The players"+G+"decide when someone breaks a rule.",o:["have to","mustn't"],keep:true,a:"have to"}];}
+
+/* ---------- 3 · REWRITE ---------- */
+function rwSteps(){return [
+  {q:"🥏⬇️ The player drops the frisbee.<small>Make a rule.</small>",o:["You mustn't drop the frisbee.","You have to drop the frisbee."],keep:true,a:"You mustn't drop the frisbee."},
+  {q:"🏃🥏 The player moves with the frisbee.<small>Make a rule.</small>",o:["You mustn't move with the frisbee.","You must move with the frisbee."],keep:true,a:"You mustn't move with the frisbee."},
+  {q:"🙅🥏 The player doesn't throw it to another player.<small>Make a rule.</small>",o:["You have to throw it to another player.","You don't have to throw it to another player."],keep:true,a:"You have to throw it to another player."},
+  {q:"⏱️ The player takes 12 seconds to throw the frisbee.<small>Make a rule.</small>",o:["You must throw it in ten seconds.","You mustn't throw it in ten seconds."],keep:true,a:"You must throw it in ten seconds."},
+  {q:"🤚 The player touches another player.<small>Make a rule.</small>",o:["You mustn't touch other players.","You have to touch other players."],keep:true,a:"You mustn't touch other players."},
+  {q:"🐢 The player is slow.<small>Make a rule.</small>",o:["You have to be fast.","You don't have to be fast."],keep:true,a:"You have to be fast."}];}
+
+/* ---------- 4 · FOOTBALL TRUE / FALSE ---------- */
+function fbSteps(){return [
+  {q:"⚽ The goalkeeper mustn't kick the ball.",o:["True","False"],keep:true,a:"False",why:"The goalkeeper can kick the ball. Only the goalkeeper can also use their hands."},
+  {q:"⚽ You have to have 11 players on each team.",o:["True","False"],keep:true,a:"True"},
+  {q:"⚽ You mustn't kick the ball above your head.",o:["True","False"],keep:true,a:"False",why:"You can kick the ball high."},
+  {q:"⚽ You must only score a goal with your feet or head.",o:["True","False"],keep:true,a:"False",why:"You can score with other parts of your body too, but not with your hands or arms."},
+  {q:"⚽ You mustn't kick the players on the other team.",o:["True","False"],keep:true,a:"True"},
+  {q:"⚽ You don't have to be tall to play the game.",o:["True","False"],keep:true,a:"True"},
+  {q:"⚽ You have to score two more goals than the other team to win.",o:["True","False"],keep:true,a:"False",why:"One more goal is enough!"},
+  {q:"⚽ The ball doesn't have to go inside the goal to score.",o:["True","False"],keep:true,a:"False",why:"All the ball has to go over the goal line."}];}
+
+/* ---------- 5 · GUESS THE SPORT ---------- */
+const SPW=[["ball","pelota"],["bat","bate"],["foot","pie"],["hand","mano"],["hit","golpear"],["kick","patear"],["minutes","minutos"],["net","red"],["player","jugador"],["racket","raqueta"],["run","correr"],["team","equipo"],["touch","tocar"],["wear","usar (ropa)"]];
+const SP=[["You have to hit the ball over the net with your hands.","volleyball"],["You must use a racket.","tennis"],["You mustn't run with the ball. You have to bounce it.","basketball"],["You don't have to play in a team. You can play with one other player.","tennis"],["You have to throw the ball into a high basket.","basketball"],["The ball mustn't touch the floor on your side of the net.","volleyball"],["You mustn't touch the ball with your hands, but the goalkeeper can.","football"],["You have to kick the ball into the goal.","football"],["There are six players in each team and they have to stay on their side of the net.","volleyball"],["You have to wear shoes and play on a court with a hoop.","basketball"]];
+const SPI={volleyball:"🏐",tennis:"🎾",basketball:"🏀",football:"⚽"};
+function spSteps(){return shuffle(SP).slice(0,8).map(s=>({q:"“"+s[0]+"”<small>Which sport is it?</small>",o:Object.keys(SPI).map(k=>SPI[k]+" "+k),keep:true,a:SPI[s[1]]+" "+s[1],say:s[1]}));}
+
+/* ---------- 6 · BRITISH SCHOOLS ---------- */
+const UK_RULES=`<div class="rule"><b>🇬🇧 Sport in British schools</b> Read the Culture exchange text in your book. Then complete these sentences.</div>`;
+function ukSteps(){return [
+  {q:"In the UK, all students"+G+"do sport at school until they are 16. It's obligatory.",o:["have to","don't have to","mustn't"],keep:true,a:"have to"},
+  {q:"Students don't usually have a choice. They"+G+"try all the sports.",o:["have to","don't have to","mustn't"],keep:true,a:"have to"},
+  {q:"They"+G+"bring the equipment. The school gives them everything.",o:["have to","don't have to","mustn't"],keep:true,a:"don't have to"},
+  {q:"But they"+G+"forget their sports clothes. The school doesn't give them clothes.",o:["have to","don't have to","mustn't"],keep:true,a:"mustn't"},
+  {q:"The teacher chooses a student for the team. The student"+G+"join. It's their decision.",o:["has to","doesn't have to","mustn't"],keep:true,a:"doesn't have to"},
+  {q:"In physical education classes for exams, they"+G+"study sports science too.",o:["have to","don't have to","mustn't"],keep:true,a:"have to"},
+  {q:"Which sports are traditional in British schools?",o:["football, netball, cricket, hockey, rugby","baseball, sumo, surfing"],keep:true,a:"football, netball, cricket, hockey, rugby"}];}
+
+/* ---------- 7 · SCHOOL RULES ---------- */
+const SR=[["🍔","You … eat in class.","mustn't"],["📱","You … use your phone in class.","mustn't"],["🎒","You … bring your books.","have to"],["🏃","You … run in the hallways.","mustn't"],["🎨","You … join the art club. It's your choice.","don't have to"],["📚","You … do your homework.","have to"],["🪑","You … stand on the chairs.","mustn't"],["🍎","You … bring lunch. There's a school shop.","don't have to"],["⏰","You … arrive on time.","have to"],["🗑️","You … throw rubbish on the floor.","mustn't"],["✋","You … raise your hand to speak.","have to"],["🎮","You … play video games at school.","mustn't"]];
+const SRO=["have to","don't have to","mustn't"];
+function srSteps(){return shuffle(SR).slice(0,8).map(r=>({q:"<span class='emo'>"+r[0]+"</span>"+r[1].replace("…",G),o:SRO,keep:true,a:r[2]}));}
+
+/* ---------- 8 · MY SCHOOL RULES (builder) ---------- */
+const MK={classroom:["eat in class","use your phone","stand on the chairs","listen to the teacher","raise your hand"],clothes:["wear a uniform","wear a cap in class","wear sports clothes for PE"],food:["drink water","eat sweets in class","bring lunch"],students:["be kind to other students","shout at other students","help your classmates"],sports:["do PE","join a school team","bring your sports clothes"]};
+function myRules(M){const st=openMission(M);const mine=[];
+  st.innerHTML=`<div class="card"><div class="prompt">✍️ Write 5 rules for your school.<small>Choose a topic, the rule word and an idea. Then compare with a partner: do you agree?</small>${S.es?`<span class="esl">🇲🇽 Escribe 5 reglas para tu escuela y compáralas con un compañero.</span>`:""}</div>
+   <div class="mk"><select id="rt" aria-label="Topic">${Object.keys(MK).map(k=>`<option>${k}</option>`).join("")}</select><select id="rm" aria-label="Rule word"><option>have to</option><option>don't have to</option><option>mustn't</option><option>must</option></select><select id="ri" aria-label="Idea"></select></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="radd" type="button">➕ Add rule</button><span id="rn" style="font-weight:900">0 / 5</span></div>
+   <ol class="tline" id="rl" style="margin-top:12px"></ol><div class="row" style="margin-top:12px"><button class="btn" id="rsay" type="button">🔊 Read my rules</button><button class="btn go" id="rdone" type="button" disabled>Finish ✔</button></div></div>`;
+  const fill=()=>{$("ri").innerHTML=MK[$("rt").value].map(x=>`<option>${x}</option>`).join("");};$("rt").onchange=fill;fill();
+  $("radd").onclick=()=>{if(mine.length>=8)return;const r="You "+$("rm").value+" "+$("ri").value+".";if(mine.includes(r))return;mine.push(r);beep(true);$("rl").insertAdjacentHTML("beforeend",`<li>${r}</li>`);$("rn").textContent=mine.length+" / 5";$("rdone").disabled=mine.length<5;};
+  $("rsay").onclick=()=>speak(mine.join(" ")||"Add your rules first.");
+  $("rdone").onclick=()=>endMission(M,1,`<p style="font-weight:800">${mine.join("<br>")}</p>`);}
+
+/* ---------- BOSS ---------- */
+function bossSteps(){return shuffle([...r1Steps().slice(3),...frSteps(),...rwSteps(),...fbSteps(),...spSteps().slice(0,3),...ukSteps().slice(0,6),...srSteps()]).slice(0,15);}
+
+/* ---------- MISSIONS ---------- */
+const MISSIONS=[
+ {id:"r1",n:1,icon:"📏",title:"Rules Lab",ref:"Activity 1",sub:"have to · must · don't have to · mustn't",c:"var(--lime)",rules:RULES1,run:M=>runSteps(M,r1Steps())},
+ {id:"fr",n:2,icon:"🥏",title:"Ultimate Frisbee",ref:"Activity 2",sub:"Read and choose",c:"var(--cyan)",rules:FR_RULES,run:M=>runSteps(M,frSteps())},
+ {id:"rw",n:3,icon:"✏️",title:"Make the Rules",ref:"Activity 3",sub:"Rewrite with have to / must(n't)",c:"var(--sun)",intro:"Look at what the player does. What's the correct rule?",run:M=>runSteps(M,rwSteps())},
+ {id:"fb",n:4,icon:"⚽",title:"Football: True or False?",ref:"Activity 4",sub:"Professional football rules",c:"var(--pink)",run:M=>runSteps(M,fbSteps())},
+ {id:"sp",n:5,icon:"🏐",title:"Guess the Sport",ref:"Activity 5",sub:"volleyball · tennis · basketball",c:"var(--violet)",rules:`<div class="rule"><b>📖 Useful words</b> ${SPW.map(w=>`<button class="pill" type="button" data-say="${w[0]}">${w[0]}</button>`).join(" ")}</div><div class="rule" style="--c:var(--sun)"><b>🗣️ Activity 5b</b> Write five rules for a sport. Read them to the class: can they guess the sport?</div>`,run:M=>runSteps(M,spSteps())},
+ {id:"uk",n:6,icon:"🇬🇧",title:"Sport in British Schools",ref:"Culture exchange · Activity 6",sub:"Complete the text",c:"var(--cyan)",rules:UK_RULES,run:M=>runSteps(M,ukSteps())},
+ {id:"sr",n:7,icon:"🏫",title:"School Rules",ref:"Activity 7",sub:"Rules at your school",c:"var(--sun)",run:M=>runSteps(M,srSteps())},
+ {id:"my",n:8,icon:"📝",title:"My School Rules",ref:"Activities 7–8",sub:"Write 5 rules and compare",c:"var(--pink)",run:myRules},
+ {id:"boss",n:9,icon:"👾",title:"Final Match",ref:"Everything",sub:"15 questions · only 3 lives!",boss:true,intro:"Mixed rules and sports. You have <b>3 lives</b> ❤️❤️❤️. Good luck!",run:M=>runSteps(M,bossSteps(),{lives:3,rebuild:bossSteps})}];
+function play(M){M.run(M);}
+function showMap(){CUR=null;keyHandler=null;$("view").hidden=true;$("view").innerHTML="";const m=$("map");m.hidden=false;m.innerHTML="";
+  MISSIONS.forEach(M=>{const st=S.stars[M.id]||0;const E=S.es&&MES[M.id];const b=el("button","mcard"+(st?" done":"")+(M.boss?" boss":""));b.type="button";if(M.c)b.style.setProperty("--c",M.c);
+    b.innerHTML=`<span class="n">${M.n}</span><span class="ic">${M.icon}</span><span class="ref">${M.ref}</span><b>${M.title}</b><span class="sub">${M.sub}</span>${E?`<span class="esl">🇲🇽 ${E.t} · ${E.s}</span>`:""}<span class="stars" aria-label="${st} of 3 stars">${starHtml(st)}</span>`;b.onclick=()=>play(M);m.appendChild(b);});
+  hud();}
+
+/* ---------- SPANISH MODE ---------- */
+let CUR=null;
+const MES={
+ r1:{t:"Laboratorio de reglas",s:"tener que · no tener que · prohibido",r:`<p>✅ <b>have to / must</b> = <b>tener que</b>. Algo es <b>necesario u obligatorio</b>: <i>You have to start young</i> = Tienes que empezar joven.</p><p>🆗 <b>don't have to</b> = <b>no tienes que</b>. <b>No es necesario</b>, pero puedes hacerlo si quieres: <i>They don't have to win all the time</i> = No tienen que ganar siempre.</p><p>⛔ <b>mustn't</b> = <b>no debes</b>. ¡Está <b>prohibido</b>! <i>They mustn't be over 18</i> = No pueden tener más de 18 años.</p><p>⚠️ ¡Cuidado! <b>mustn't</b> y <b>don't have to</b> NO significan lo mismo: <i>You mustn't run</i> = ¡No corras! · <i>You don't have to run</i> = No es necesario correr.</p><p><b>Forma:</b> he / she / it → <b>has to</b> / <b>doesn't have to</b>. <b>must</b> no cambia (he must). Después va el verbo en forma base: must <b>play</b> (no <s>must to play</s>).</p>`},
+ fr:{t:"Ultimate Frisbee",s:"Lee y elige",i:""},
+ rw:{t:"Escribe las reglas",s:"Reescribe con have to / must(n't)",i:"Mira lo que hace el jugador. ¿Cuál es la regla correcta?"},
+ fb:{t:"Fútbol: ¿verdadero o falso?",s:"Reglas del fútbol profesional"},
+ sp:{t:"Adivina el deporte",s:"voleibol · tenis · básquetbol"},
+ uk:{t:"El deporte en las escuelas británicas",s:"Completa el texto"},
+ sr:{t:"Reglas de la escuela",s:"Las reglas de tu escuela"},
+ my:{t:"Mis reglas de la escuela",s:"Escribe 5 reglas y compáralas"},
+ boss:{t:"Partido final",s:"15 preguntas · ¡solo 3 vidas!",i:"Reglas y deportes mezclados. Tienes 3 vidas. ¡Suerte!"}};
+const ESW={volleyball:"voleibol",tennis:"tenis",basketball:"básquetbol",football:"fútbol"};
+const ESQ=[[/^What does it mean\?$/,"¿Qué significa?"],[/^Make a rule\.$/,"Escribe la regla."],[/^Which sport is it\?$/,"¿Qué deporte es?"]];
+const ESP=[[/^We use <b>have to<\/b> and <b>must<\/b>/,"Usamos have to y must para cosas que son…"],[/^We use <b>don't have to<\/b>/,"Usamos don't have to para cosas que son…"],[/^We use <b>mustn't<\/b>/,"Usamos mustn't para cosas que son…"],[/^Which sentence is correct/,"¿Qué oración es correcta?"],[/^⚽/,"¿Esta regla del fútbol es verdadera o falsa?"],[/^Which sports are traditional/,"¿Qué deportes son tradicionales en las escuelas británicas?"]];
+function addEs(card,s){const p=card.querySelector(".prompt");p.querySelectorAll("small").forEach(sm=>{const t=sm.textContent.trim();for(const [re,es] of ESQ){if(re.test(t)){sm.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${t.replace(re,es)}</span>`);break;}}});
+  for(const [re,es] of ESP){if(re.test(s.q)){p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${es}</span>`);break;}}
+  if(/<span class='h'>\(/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Completa con la forma correcta del verbo entre paréntesis.</span>`);
+  if(/class='gap'/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Elige la opción correcta para completar la oración.</span>`);}
+function applyLang(){document.body.classList.toggle("es-on",!!S.es);$("lang").setAttribute("aria-pressed",String(!!S.es));$("lang").textContent=S.es?"🇲🇽 ES ✓":"🇲🇽 ES";}
+$("lang").onclick=()=>{S.es=!S.es;save();applyLang();if(CUR)play(CUR);else showMap();};
+applyLang();
+showMap();
+</script>
+</body>
+</html>
